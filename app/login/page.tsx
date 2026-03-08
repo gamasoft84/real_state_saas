@@ -24,7 +24,7 @@ export default function LoginPage() {
 
     setIsLoading(false);
 
-    if (!result?.ok) {
+    if (!result?.ok || result?.error || result?.status === 401) {
       setError("Credenciales invalidas.");
       return;
     }
