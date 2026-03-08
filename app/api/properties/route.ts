@@ -19,6 +19,11 @@ export async function GET(request: Request) {
   const properties = await prisma.property.findMany({
     where: { companyId },
     orderBy: { createdAt: "desc" },
+    include: {
+      images: {
+        orderBy: { order: "asc" },
+      },
+    },
   });
 
   return NextResponse.json(properties);

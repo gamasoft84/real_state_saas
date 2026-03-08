@@ -10,6 +10,7 @@ type Property = {
   address: string | null;
   price: number;
   status: string;
+  images?: Array<{ url: string; isCover: boolean }>;
 };
 
 type Sale = {
@@ -104,13 +105,20 @@ export function DashboardData({
   }, [clients.length, properties.length, sales]);
 
   const featured = useMemo(() => {
-    return properties.slice(0, 3).map((property, index) => ({
-      title: property.title,
-      location: property.address ?? "Sin direccion",
-      price: formatPrice(property.price),
-      status: property.status,
-      imageUrl: galleryImages[index % galleryImages.length],
-    }));
+    return properties.slice(0, 3).map((property, index) => {
+      const cover = property.images?.find((image) => image.isCover);
+      const fallback = property.images?.[0];
+      const imageUrl =
+        cover?.url || fallback?.url || galleryImages[index % galleryImages.length];
+
+      return {
+        title: property.title,
+        location: property.address ?? "Sin direccion",
+        price: formatPrice(property.price),
+        status: property.status,
+        imageUrl,
+      };
+    });
   }, [properties]);
 
   if (!companyId) {
