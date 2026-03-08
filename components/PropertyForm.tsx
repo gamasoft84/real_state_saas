@@ -1,0 +1,434 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+
+const statusOptions = ["disponible", "reservado", "vendido"] as const;
+const operationOptions = ["venta", "renta"] as const;
+const typeOptions = [
+  "casa",
+  "departamento",
+  "terreno",
+  "oficina",
+  "local",
+  "bodega",
+] as const;
+
+type UploadedImage = {
+  url: string;
+  publicId: string;
+};
+
+export function PropertyForm({
+  cloudName,
+}: {
+  cloudName: string | undefined;
+}) {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [price, setPrice] = useState("");
+  const [status, setStatus] = useState<(typeof statusOptions)[number]>(
+    "disponible"
+  );
+  const [operationType, setOperationType] = useState<
+    (typeof operationOptions)[number]
+  >("venta");
+  const [propertyType, setPropertyType] = useState<
+    (typeof typeOptions)[number]
+  >("casa");
+  const [bedrooms, setBedrooms] = useState("");
+  const [bathrooms, setBathrooms] = useState("");
+  const [parking, setParking] = useState("");
+  const [areaM2, setAreaM2] = useState("");
+  const [amenities, setAmenities] = useState("");
+  const [address, setAddress] = useState("");
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [publishedAt, setPublishedAt] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [coverIndex, setCoverIndex] = useState(0);
+
+  const filePreviews = useMemo(
+    () => files.map((file) => URL.createObjectURL(file)),
+    [files]
+  );
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (!cloudName) {
+      setError("Cloudinary no esta configurado.");
+      return;
+    }
+
+    if (files.length === 0) {
+      setError("Debes subir al menos una imagen.");
+      return;
+    }
+
+    if (files.length > 10) {
+      setError("Maximo 10 imagenes por propiedad.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const propertyPayload = {
+        title,
+        slug,
+        price: Number(price),
+        status,
+        operationType,
+        propertyType,
+        bedrooms: bedrooms ? Number(bedrooms) : undefined,
+        bathrooms: bathrooms ? Number(bathrooms) : undefined,
+        parking: parking ? Number(parking) : undefined,
+        areaM2: areaM2 ? Number(areaM2) : undefined,
+        amenities: amenities
+          ? amenities.split(",").map((item) => item.trim())
+          : [],
+        address: address || undefined,
+        lat: lat ? Number(lat) : undefined,
+        lng: lng ? Number(lng) : undefined,
+        whatsappNumber: whatsappNumber || undefined,
+        publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
+      };
+
+      const propertyResponse = await fetch("/api/properties", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(propertyPayload),
+      });
+
+      const propertyData = await propertyResponse.json();
+
+      if (!propertyResponse.ok) {
+        throw new Error(propertyData?.error?.message ?? "No se pudo crear");
+      }
+
+      const uploads = await Promise.all(
+        files.map(async (file) => {
+          const signatureResponse = await fetch("/api/cloudinary/signature", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ folder: "properties" }),
+          });
+
+          const signatureData = await signatureResponse.json();
+
+          if (!signatureResponse.ok) {
+            throw new Error(
+              signatureData?.error?.message ?? "No se pudo firmar"
+            );
+          }
+
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("api_key", signatureData.apiKey);
+          formData.append("timestamp", signatureData.timestamp);
+          formData.append("signature", signatureData.signature);
+          formData.append("folder", signatureData.folder);
+
+          const uploadResponse = await fetch(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
+          const uploadData = await uploadResponse.json();
+
+          if (!uploadResponse.ok) {
+            throw new Error(uploadData?.error?.message ?? "Upload fallido");
+          }
+
+          return {
+            url: uploadData.secure_url as string,
+            publicId: uploadData.public_id as string,
+          };
+        })
+      );
+
+      const imagesPayload = {
+        images: uploads.map((image, index) => ({
+          ...image,
+          isCover: index === coverIndex,
+          order: index,
+        })),
+      };
+
+      const imagesResponse = await fetch(
+        `/api/properties/${propertyData.id}/images`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(imagesPayload),
+        }
+      );
+
+      const imagesData = await imagesResponse.json();
+
+      if (!imagesResponse.ok) {
+        throw new Error(imagesData?.error?.message ?? "No se pudo guardar");
+      }
+
+      router.push("/properties");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error inesperado");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form
+      className="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm"
+      onSubmit={handleSubmit}
+    >
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">Nueva propiedad</h2>
+          <p className="text-sm text-slate-500">
+            Completa los datos principales.
+          </p>
+        </div>
+        <button
+          className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Guardando..." : "Guardar"}
+        </button>
+      </div>
+
+      {error ? (
+        <p className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <label className="text-sm font-semibold text-slate-700">
+          Titulo
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            required
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Slug
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={slug}
+            onChange={(event) => setSlug(event.target.value)}
+            required
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Precio
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="number"
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            required
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Estado
+          <select
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={status}
+            onChange={(event) =>
+              setStatus(event.target.value as (typeof statusOptions)[number])
+            }
+          >
+            {statusOptions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Operacion
+          <select
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={operationType}
+            onChange={(event) =>
+              setOperationType(
+                event.target.value as (typeof operationOptions)[number]
+              )
+            }
+          >
+            {operationOptions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Tipo
+          <select
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={propertyType}
+            onChange={(event) =>
+              setPropertyType(event.target.value as (typeof typeOptions)[number])
+            }
+          >
+            {typeOptions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Recamaras
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="number"
+            value={bedrooms}
+            onChange={(event) => setBedrooms(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Banos
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="number"
+            value={bathrooms}
+            onChange={(event) => setBathrooms(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Estacionamientos
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="number"
+            value={parking}
+            onChange={(event) => setParking(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Area m2
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="number"
+            value={areaM2}
+            onChange={(event) => setAreaM2(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700 md:col-span-2">
+          Amenities (separadas por coma)
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={amenities}
+            onChange={(event) => setAmenities(event.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <label className="text-sm font-semibold text-slate-700 md:col-span-2">
+          Direccion
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Latitud
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={lat}
+            onChange={(event) => setLat(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Longitud
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={lng}
+            onChange={(event) => setLng(event.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <label className="text-sm font-semibold text-slate-700">
+          WhatsApp
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            value={whatsappNumber}
+            onChange={(event) => setWhatsappNumber(event.target.value)}
+          />
+        </label>
+        <label className="text-sm font-semibold text-slate-700">
+          Fecha de publicacion
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
+            type="date"
+            value={publishedAt}
+            onChange={(event) => setPublishedAt(event.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className="mt-6">
+        <label className="text-sm font-semibold text-slate-700">
+          Imagenes (max 10)
+          <input
+            className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(event) => {
+              const selected = Array.from(event.target.files ?? []);
+              setFiles(selected.slice(0, 10));
+              setCoverIndex(0);
+            }}
+          />
+        </label>
+
+        {filePreviews.length > 0 ? (
+          <div className="mt-4 grid gap-3 md:grid-cols-5">
+            {filePreviews.map((preview, index) => (
+              <button
+                key={preview}
+                type="button"
+                className={`relative overflow-hidden rounded-2xl border ${
+                  coverIndex === index
+                    ? "border-amber-500"
+                    : "border-slate-200"
+                }`}
+                onClick={() => setCoverIndex(index)}
+              >
+                <img
+                  src={preview}
+                  alt={`Preview ${index + 1}`}
+                  className="h-24 w-full object-cover"
+                />
+                <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold uppercase text-slate-700">
+                  {coverIndex === index ? "Principal" : "Secundaria"}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </form>
+  );
+}

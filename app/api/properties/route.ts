@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
 import { jsonError } from "@/lib/api-responses";
+import { Prisma } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { propertyCreateSchema } from "@/lib/validators";
 
@@ -45,27 +47,38 @@ export async function POST(request: Request) {
   const data = parsed.data;
   const companyId = session.user.companyId;
 
-  const property = await prisma.property.create({
-    data: {
-      companyId,
-      title: data.title,
-      slug: data.slug,
-      price: data.price,
-      status: data.status,
-      operationType: data.operationType,
-      propertyType: data.propertyType,
-      bedrooms: data.bedrooms,
-      bathrooms: data.bathrooms,
-      parking: data.parking,
-      areaM2: data.areaM2,
-      amenities: data.amenities,
-      lat: data.lat,
-      lng: data.lng,
-      address: data.address ?? null,
-      whatsappNumber: data.whatsappNumber ?? null,
-      publishedAt: data.publishedAt ?? null,
-    },
-  });
+  try {
+    const property = await prisma.property.create({
+      data: {
+        companyId,
+        title: data.title,
+        slug: data.slug,
+        price: data.price,
+        status: data.status,
+        operationType: data.operationType,
+        propertyType: data.propertyType,
+        bedrooms: data.bedrooms,
+        bathrooms: data.bathrooms,
+        parking: data.parking,
+        areaM2: data.areaM2,
+        amenities: data.amenities,
+        lat: data.lat,
+        lng: data.lng,
+        address: data.address ?? null,
+        whatsappNumber: data.whatsappNumber ?? null,
+        publishedAt: data.publishedAt ?? null,
+      },
+    });
 
-  return NextResponse.json(property, { status: 201 });
+    return NextResponse.json(property, { status: 201 });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return jsonError(409, "Slug ya existe para esta empresa");
+    }
+
+    return jsonError(500, "No se pudo crear la propiedad");
+  }
 }

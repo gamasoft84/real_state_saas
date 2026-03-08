@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { Prisma } from "@prisma/client";
+
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
 import { jsonError } from "@/lib/api-responses";
 import { prisma } from "@/lib/prisma";
@@ -62,29 +64,40 @@ export async function PUT(
     return jsonError(404, "Not found");
   }
 
-  const property = await prisma.property.update({
-    where: { id: params.id },
-    data: {
-      title: data.title,
-      slug: data.slug,
-      price: data.price,
-      status: data.status,
-      operationType: data.operationType,
-      propertyType: data.propertyType,
-      bedrooms: data.bedrooms,
-      bathrooms: data.bathrooms,
-      parking: data.parking,
-      areaM2: data.areaM2,
-      amenities: data.amenities,
-      lat: data.lat,
-      lng: data.lng,
-      address: data.address ?? null,
-      whatsappNumber: data.whatsappNumber ?? null,
-      publishedAt: data.publishedAt ?? null,
-    },
-  });
+  try {
+    const property = await prisma.property.update({
+      where: { id: params.id },
+      data: {
+        title: data.title,
+        slug: data.slug,
+        price: data.price,
+        status: data.status,
+        operationType: data.operationType,
+        propertyType: data.propertyType,
+        bedrooms: data.bedrooms,
+        bathrooms: data.bathrooms,
+        parking: data.parking,
+        areaM2: data.areaM2,
+        amenities: data.amenities,
+        lat: data.lat,
+        lng: data.lng,
+        address: data.address ?? null,
+        whatsappNumber: data.whatsappNumber ?? null,
+        publishedAt: data.publishedAt ?? null,
+      },
+    });
 
-  return NextResponse.json(property);
+    return NextResponse.json(property);
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return jsonError(409, "Slug ya existe para esta empresa");
+    }
+
+    return jsonError(500, "No se pudo actualizar la propiedad");
+  }
 }
 
 export async function DELETE(
