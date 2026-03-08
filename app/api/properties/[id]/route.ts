@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
+import { jsonError } from "@/lib/api-responses";
 import { prisma } from "@/lib/prisma";
-
-function parseNumber(value: unknown, fallback?: number) {
-  if (typeof value === "number" && !Number.isNaN(value)) {
-    return value;
-  }
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? fallback : parsed;
-  }
-  return fallback;
-}
+import { propertyUpdateSchema } from "@/lib/validators";
 
 export async function GET(
   _request: Request,
@@ -21,7 +12,7 @@ export async function GET(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const property = await prisma.property.findUnique({
@@ -29,11 +20,11 @@ export async function GET(
   });
 
   if (property && property.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    return jsonError(403, "Forbidden");
   }
 
   if (!property) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   return NextResponse.json(property);
@@ -46,43 +37,50 @@ export async function PUT(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const roleCheck = requireAdminRole(session.user.role);
 
   if (roleCheck.error) {
-    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+    return jsonError(403, roleCheck.error);
   }
 
   const payload = await request.json();
+  const parsed = propertyUpdateSchema.safeParse(payload);
+
+  if (!parsed.success) {
+    return jsonError(400, "Invalid payload", parsed.error.flatten());
+  }
+
+  const data = parsed.data;
   const existing = await prisma.property.findUnique({
     where: { id: params.id },
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   const property = await prisma.property.update({
     where: { id: params.id },
     data: {
-      title: payload.title,
-      slug: payload.slug,
-      price: parseNumber(payload.price, 0),
-      status: payload.status,
-      operationType: payload.operationType,
-      propertyType: payload.propertyType,
-      bedrooms: parseNumber(payload.bedrooms),
-      bathrooms: parseNumber(payload.bathrooms),
-      parking: parseNumber(payload.parking),
-      areaM2: parseNumber(payload.areaM2),
-      amenities: Array.isArray(payload.amenities) ? payload.amenities : [],
-      lat: parseNumber(payload.lat),
-      lng: parseNumber(payload.lng),
-      address: payload.address ?? null,
-      whatsappNumber: payload.whatsappNumber ?? null,
-      publishedAt: payload.publishedAt ? new Date(payload.publishedAt) : null,
+      title: data.title,
+      slug: data.slug,
+      price: data.price,
+      status: data.status,
+      operationType: data.operationType,
+      propertyType: data.propertyType,
+      bedrooms: data.bedrooms,
+      bathrooms: data.bathrooms,
+      parking: data.parking,
+      areaM2: data.areaM2,
+      amenities: data.amenities,
+      lat: data.lat,
+      lng: data.lng,
+      address: data.address ?? null,
+      whatsappNumber: data.whatsappNumber ?? null,
+      publishedAt: data.publishedAt ?? null,
     },
   });
 
@@ -96,13 +94,13 @@ export async function DELETE(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const roleCheck = requireAdminRole(session.user.role);
 
   if (roleCheck.error) {
-    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+    return jsonError(403, roleCheck.error);
   }
 
   const existing = await prisma.property.findUnique({
@@ -110,7 +108,7 @@ export async function DELETE(
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   await prisma.property.delete({ where: { id: params.id } });

@@ -1,24 +1,15 @@
 import { NextResponse } from "next/server";
 
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
+import { jsonError } from "@/lib/api-responses";
 import { prisma } from "@/lib/prisma";
-
-function parseNumber(value: unknown, fallback?: number) {
-  if (typeof value === "number" && !Number.isNaN(value)) {
-    return value;
-  }
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? fallback : parsed;
-  }
-  return fallback;
-}
+import { propertyCreateSchema } from "@/lib/validators";
 
 export async function GET(request: Request) {
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const companyId = session.user.companyId;
@@ -35,37 +26,44 @@ export async function POST(request: Request) {
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const roleCheck = requireAdminRole(session.user.role);
 
   if (roleCheck.error) {
-    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+    return jsonError(403, roleCheck.error);
   }
 
   const payload = await request.json();
+  const parsed = propertyCreateSchema.safeParse(payload);
+
+  if (!parsed.success) {
+    return jsonError(400, "Invalid payload", parsed.error.flatten());
+  }
+
+  const data = parsed.data;
   const companyId = session.user.companyId;
 
   const property = await prisma.property.create({
     data: {
       companyId,
-      title: payload.title,
-      slug: payload.slug,
-      price: parseNumber(payload.price, 0),
-      status: payload.status,
-      operationType: payload.operationType,
-      propertyType: payload.propertyType,
-      bedrooms: parseNumber(payload.bedrooms),
-      bathrooms: parseNumber(payload.bathrooms),
-      parking: parseNumber(payload.parking),
-      areaM2: parseNumber(payload.areaM2),
-      amenities: Array.isArray(payload.amenities) ? payload.amenities : [],
-      lat: parseNumber(payload.lat),
-      lng: parseNumber(payload.lng),
-      address: payload.address ?? null,
-      whatsappNumber: payload.whatsappNumber ?? null,
-      publishedAt: payload.publishedAt ? new Date(payload.publishedAt) : null,
+      title: data.title,
+      slug: data.slug,
+      price: data.price,
+      status: data.status,
+      operationType: data.operationType,
+      propertyType: data.propertyType,
+      bedrooms: data.bedrooms,
+      bathrooms: data.bathrooms,
+      parking: data.parking,
+      areaM2: data.areaM2,
+      amenities: data.amenities,
+      lat: data.lat,
+      lng: data.lng,
+      address: data.address ?? null,
+      whatsappNumber: data.whatsappNumber ?? null,
+      publishedAt: data.publishedAt ?? null,
     },
   });
 

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
+import { jsonError } from "@/lib/api-responses";
 import { prisma } from "@/lib/prisma";
+import { clientUpdateSchema } from "@/lib/validators";
 
 export async function GET(
   _request: Request,
@@ -10,7 +12,7 @@ export async function GET(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const client = await prisma.client.findUnique({
@@ -18,11 +20,11 @@ export async function GET(
   });
 
   if (client && client.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    return jsonError(403, "Forbidden");
   }
 
   if (!client) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   return NextResponse.json(client);
@@ -35,32 +37,39 @@ export async function PUT(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const roleCheck = requireAdminRole(session.user.role);
 
   if (roleCheck.error) {
-    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+    return jsonError(403, roleCheck.error);
   }
 
   const payload = await request.json();
+  const parsed = clientUpdateSchema.safeParse(payload);
+
+  if (!parsed.success) {
+    return jsonError(400, "Invalid payload", parsed.error.flatten());
+  }
+
+  const data = parsed.data;
   const existing = await prisma.client.findUnique({
     where: { id: params.id },
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   const client = await prisma.client.update({
     where: { id: params.id },
     data: {
-      name: payload.name,
-      email: payload.email ?? null,
-      phone: payload.phone ?? null,
-      notes: payload.notes ?? null,
-      leadStatus: payload.leadStatus,
+      name: data.name,
+      email: data.email ?? null,
+      phone: data.phone ?? null,
+      notes: data.notes ?? null,
+      leadStatus: data.leadStatus,
     },
   });
 
@@ -74,13 +83,13 @@ export async function DELETE(
   const { session, error } = await requireSession();
 
   if (error || !session) {
-    return NextResponse.json({ message: error }, { status: 401 });
+    return jsonError(401, error ?? "Unauthorized");
   }
 
   const roleCheck = requireAdminRole(session.user.role);
 
   if (roleCheck.error) {
-    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+    return jsonError(403, roleCheck.error);
   }
 
   const existing = await prisma.client.findUnique({
@@ -88,7 +97,7 @@ export async function DELETE(
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
-    return NextResponse.json({ message: "Not found" }, { status: 404 });
+    return jsonError(404, "Not found");
   }
 
   await prisma.client.delete({ where: { id: params.id } });
