@@ -7,8 +7,9 @@ import { propertyImagesSchema } from "@/lib/validators";
 
 export async function POST(
   request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { session, error } = await requireSession();
 
   if (error || !session) {
@@ -22,7 +23,7 @@ export async function POST(
   }
 
   const property = await prisma.property.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: { images: true },
   });
 
@@ -63,6 +64,9 @@ export async function POST(
 
     return NextResponse.json({ status: "ok" }, { status: 201 });
   } catch (error) {
-    return jsonError(500, "No se pudieron guardar las imagenes");
+    const details =
+      error instanceof Error ? { message: error.message } : { error };
+
+    return jsonError(500, "No se pudieron guardar las imagenes", details);
   }
 }
