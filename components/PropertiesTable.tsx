@@ -1,0 +1,273 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+type Property = {
+  id: string;
+  title: string;
+  status: string;
+  price: number;
+  address: string | null;
+  operationType: string;
+  propertyType: string;
+  createdAt: string;
+};
+
+function formatPrice(value: number) {
+  return new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export function PropertiesTable() {
+  const [items, setItems] = useState<Property[]>([]);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [operationFilter, setOperationFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("price-desc");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function load() {
+      try {
+        const response = await fetch("/api/properties");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.error?.message ?? "No se pudo cargar");
+        }
+
+        if (isMounted) {
+          setItems(data ?? []);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : "Error inesperado");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    load();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const statusOptions = useMemo(() => {
+    return Array.from(new Set(items.map((item) => item.status))).sort();
+  }, [items]);
+
+  const operationOptions = useMemo(() => {
+    return Array.from(new Set(items.map((item) => item.operationType))).sort();
+  }, [items]);
+
+  const typeOptions = useMemo(() => {
+    return Array.from(new Set(items.map((item) => item.propertyType))).sort();
+  }, [items]);
+
+  const rows = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    const filtered = items.filter((item) => {
+      const matchesQuery = term
+        ? [item.title, item.address ?? ""].some((value) =>
+            value.toLowerCase().includes(term)
+          )
+        : true;
+      const matchesStatus =
+        statusFilter === "all" || item.status === statusFilter;
+      const matchesOperation =
+        operationFilter === "all" || item.operationType === operationFilter;
+      const matchesType =
+        typeFilter === "all" || item.propertyType === typeFilter;
+
+      return matchesQuery && matchesStatus && matchesOperation && matchesType;
+    });
+
+    return filtered.sort((a, b) => {
+      if (sortBy === "price-asc") {
+        return a.price - b.price;
+      }
+      if (sortBy === "price-desc") {
+        return b.price - a.price;
+      }
+      if (sortBy === "date-asc") {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      if (sortBy === "date-desc") {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+      if (sortBy === "title-asc") {
+        return a.title.localeCompare(b.title);
+      }
+      if (sortBy === "title-desc") {
+        return b.title.localeCompare(a.title);
+      }
+      return 0;
+    });
+  }, [items, operationFilter, query, sortBy, statusFilter, typeFilter]);
+
+  return (
+    <div className="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-900">Propiedades</h2>
+          <p className="text-sm text-slate-500">
+            Lista de propiedades registradas
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+          <span className="font-semibold">{rows.length} items</span>
+          <span className="text-slate-400">/</span>
+          <span>{items.length} total</span>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 lg:flex-row lg:items-center">
+        <input
+          className="w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm focus:border-slate-400 focus:outline-none lg:max-w-xs"
+          placeholder="Buscar por titulo o direccion"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <select
+          className="rounded-full border border-slate-200 bg-white px-4 py-2"
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+        >
+          <option value="all">Todos los estados</option>
+          {statusOptions.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-full border border-slate-200 bg-white px-4 py-2"
+          value={operationFilter}
+          onChange={(event) => setOperationFilter(event.target.value)}
+        >
+          <option value="all">Todas las operaciones</option>
+          {operationOptions.map((operation) => (
+            <option key={operation} value={operation}>
+              {operation}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-full border border-slate-200 bg-white px-4 py-2"
+          value={typeFilter}
+          onChange={(event) => setTypeFilter(event.target.value)}
+        >
+          <option value="all">Todos los tipos</option>
+          {typeOptions.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-full border border-slate-200 bg-white px-4 py-2"
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+        >
+          <option value="price-desc">Precio (mayor a menor)</option>
+          <option value="price-asc">Precio (menor a mayor)</option>
+          <option value="date-desc">Fecha (reciente)</option>
+          <option value="date-asc">Fecha (antigua)</option>
+          <option value="title-asc">Titulo (A-Z)</option>
+          <option value="title-desc">Titulo (Z-A)</option>
+        </select>
+        <button
+          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setStatusFilter("all");
+            setOperationFilter("all");
+            setTypeFilter("all");
+            setSortBy("price-desc");
+          }}
+        >
+          Limpiar
+        </button>
+      </div>
+
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200">
+        <table className="min-w-full divide-y divide-slate-200 text-sm">
+          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <tr>
+              <th className="px-4 py-3">Titulo</th>
+              <th className="px-4 py-3">Operacion</th>
+              <th className="px-4 py-3">Tipo</th>
+              <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">Fecha</th>
+              <th className="px-4 py-3 text-right">Precio</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 bg-white">
+            {isLoading ? (
+              <tr>
+                <td className="px-4 py-4 text-slate-500" colSpan={6}>
+                  Cargando...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td className="px-4 py-4 text-rose-600" colSpan={6}>
+                  {error}
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td className="px-4 py-4 text-slate-500" colSpan={6}>
+                  Sin propiedades disponibles.
+                </td>
+              </tr>
+            ) : (
+              rows.map((item) => (
+                <tr key={item.id}>
+                  <td className="px-4 py-4">
+                    <div className="font-semibold text-slate-900">
+                      {item.title}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {item.address ?? "Sin direccion"}
+                    </p>
+                  </td>
+                  <td className="px-4 py-4 capitalize text-slate-600">
+                    {item.operationType}
+                  </td>
+                  <td className="px-4 py-4 capitalize text-slate-600">
+                    {item.propertyType}
+                  </td>
+                  <td className="px-4 py-4">
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase text-amber-700">
+                      {item.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-4 text-slate-600">
+                    {new Date(item.createdAt).toLocaleDateString("es-MX")}
+                  </td>
+                  <td className="px-4 py-4 text-right font-semibold text-slate-900">
+                    {formatPrice(item.price)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

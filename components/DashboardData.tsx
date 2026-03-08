@@ -146,9 +146,12 @@ export function DashboardData({
                 Inventario prioritario de la semana
               </p>
             </div>
-            <button className="text-sm font-semibold text-amber-600 hover:text-amber-500">
+            <a
+              className="text-sm font-semibold text-amber-600 hover:text-amber-500"
+              href="/properties"
+            >
               Ver todo
-            </button>
+            </a>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {isLoading
