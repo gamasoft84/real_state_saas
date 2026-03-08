@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
 import { jsonError } from "@/lib/api-responses";
 import { prisma } from "@/lib/prisma";
+import { propertyImagesSchema } from "@/lib/validators";
 
 export async function POST(
   request: Request,
@@ -30,17 +31,19 @@ export async function POST(
   }
 
   const payload = await request.json();
-  const images = Array.isArray(payload?.images) ? payload.images : [];
+  const parsed = propertyImagesSchema.safeParse(payload);
 
-  if (images.length === 0) {
-    return jsonError(400, "No images provided");
+  if (!parsed.success) {
+    return jsonError(400, "Invalid payload", parsed.error.flatten());
   }
+
+  const images = parsed.data.images;
 
   if (property.images.length + images.length > 10) {
     return jsonError(400, "Maximo 10 imagenes por propiedad");
   }
 
-  const sanitized = images.map((image: any, index: number) => ({
+  const sanitized = images.map((image, index) => ({
     propertyId: property.id,
     publicId: image.publicId,
     url: image.url,
@@ -48,22 +51,18 @@ export async function POST(
     isCover: Boolean(image.isCover),
   }));
 
-  await prisma.propertyImage.createMany({
-    data: sanitized,
-  });
+  const cover = sanitized.find((image) => image.isCover) ?? sanitized[0];
 
-  const cover = sanitized.find((image) => image.isCover);
+  try {
+    await prisma.propertyImage.createMany({
+      data: sanitized.map((image) => ({
+        ...image,
+        isCover: image.publicId === cover.publicId,
+      })),
+    });
 
-  if (cover) {
-    await prisma.propertyImage.updateMany({
-      where: { propertyId: property.id },
-      data: { isCover: false },
-    });
-    await prisma.propertyImage.updateMany({
-      where: { propertyId: property.id, publicId: cover.publicId },
-      data: { isCover: true },
-    });
+    return NextResponse.json({ status: "ok" }, { status: 201 });
+  } catch (error) {
+    return jsonError(500, "No se pudieron guardar las imagenes");
   }
-
-  return NextResponse.json({ status: "ok" }, { status: 201 });
 }

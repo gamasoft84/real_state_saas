@@ -86,4 +86,17 @@ export const saleUpdateSchema = z.object({
   status: saleStatus.optional(),
 });
 
+export const propertyImagesSchema = z.object({
+  images: z
+    .array(
+      z.object({
+        url: z.string().url(),
+        publicId: z.string().min(1),
+        order: z.number().int().optional(),
+        isCover: z.boolean().optional(),
+      })
+    )
+    .min(1),
+});
+
 export const userRoleSchema = userRole;
