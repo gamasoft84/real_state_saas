@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 
+import { requireAdminRole, requireSession } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const companyId = searchParams.get("companyId") ?? undefined;
+  const { session, error } = await requireSession();
+
+  if (error || !session) {
+    return NextResponse.json({ message: error }, { status: 401 });
+  }
+
+  const companyId = session.user.companyId;
 
   const clients = await prisma.client.findMany({
-    where: companyId ? { companyId } : undefined,
+    where: { companyId },
     orderBy: { createdAt: "desc" },
   });
 
@@ -15,11 +21,24 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const { session, error } = await requireSession();
+
+  if (error || !session) {
+    return NextResponse.json({ message: error }, { status: 401 });
+  }
+
+  const roleCheck = requireAdminRole(session.user.role);
+
+  if (roleCheck.error) {
+    return NextResponse.json({ message: roleCheck.error }, { status: 403 });
+  }
+
   const payload = await request.json();
+  const companyId = session.user.companyId;
 
   const client = await prisma.client.create({
     data: {
-      companyId: payload.companyId,
+      companyId,
       name: payload.name,
       email: payload.email ?? null,
       phone: payload.phone ?? null,
