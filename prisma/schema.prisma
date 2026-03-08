@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  superadmin
+  admin
+  agent
+  viewer
+}
+
+enum PropertyStatus {
+  disponible
+  reservado
+  vendido
+}
+
+enum OperationType {
+  venta
+  renta
+}
+
+enum PropertyType {
+  casa
+  departamento
+  terreno
+  oficina
+  local
+  bodega
+}
+
+enum LeadStatus {
+  nuevo
+  en_contacto
+  calificado
+  cerrado
+}
+
+enum SaleStatus {
+  pendiente
+  completada
+  cancelada
+}
+
+model Company {
+  id              String     @id @default(cuid())
+  name            String
+  slug            String     @unique
+  status          String     @default("active")
+  phone           String?
+  whatsappNumber  String?
+  createdAt       DateTime   @default(now())
+  users           User[]
+  properties      Property[]
+  clients         Client[]
+  sales           Sale[]
+  auditLogs       AuditLog[]
+
+  @@index([slug])
+}
+
+model User {
+  id              String     @id @default(cuid())
+  companyId       String
+  name            String
+  email           String     @unique
+  role            UserRole   @default(agent)
+  status          String     @default("active")
+  phone           String?
+  whatsappNumber  String?
+  createdAt       DateTime   @default(now())
+  company         Company    @relation(fields: [companyId], references: [id])
+  sales           Sale[]
+  auditLogs       AuditLog[]
+
+  @@index([companyId])
+}
+
+model Property {
+  id              String         @id @default(cuid())
+  companyId       String
+  title           String
+  slug            String
+  price           Float
+  status          PropertyStatus @default(disponible)
+  operationType   OperationType
+  propertyType    PropertyType
+  bedrooms        Int?
+  bathrooms       Int?
+  parking         Int?
+  areaM2          Float?
+  amenities       String[]
+  lat             Float?
+  lng             Float?
+  address         String?
+  whatsappNumber  String?
+  publishedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  company         Company        @relation(fields: [companyId], references: [id])
+  images          PropertyImage[]
+  sales           Sale[]
+
+  @@index([companyId])
+  @@unique([companyId, slug])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  publicId   String
+  url        String
+  order      Int      @default(0)
+  isCover    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  @@index([propertyId])
+}
+
+model Client {
+  id         String     @id @default(cuid())
+  companyId  String
+  name       String
+  email      String?
+  phone      String?
+  notes      String?
+  leadStatus LeadStatus @default(nuevo)
+  createdAt  DateTime   @default(now())
+  company    Company    @relation(fields: [companyId], references: [id])
+  sales      Sale[]
+
+  @@index([companyId])
+}
+
+model Sale {
+  id         String     @id @default(cuid())
+  companyId  String
+  propertyId String
+  clientId   String
+  userId     String
+  amount     Float
+  saleDate   DateTime
+  status     SaleStatus @default(pendiente)
+  createdAt  DateTime   @default(now())
+  company    Company    @relation(fields: [companyId], references: [id])
+  property   Property   @relation(fields: [propertyId], references: [id])
+  client     Client     @relation(fields: [clientId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@index([companyId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  companyId String
+  userId    String
+  entity    String
+  entityId  String
+  action    String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+  company   Company  @relation(fields: [companyId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([companyId])
+}
