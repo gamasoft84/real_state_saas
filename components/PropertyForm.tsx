@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const statusOptions = ["disponible", "reservado", "vendido"] as const;
@@ -19,14 +19,26 @@ type UploadedImage = {
   publicId: string;
 };
 
+type ExistingImage = {
+  id: string;
+  url: string;
+  publicId: string;
+  isCover: boolean;
+  order: number;
+};
+
 export function PropertyForm({
   cloudName,
+  propertyId,
 }: {
   cloudName: string | undefined;
+  propertyId?: string;
 }) {
   const router = useRouter();
+  const isEdit = Boolean(propertyId);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [price, setPrice] = useState("");
@@ -51,11 +63,73 @@ export function PropertyForm({
   const [publishedAt, setPublishedAt] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
+  const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
 
   const filePreviews = useMemo(
     () => files.map((file) => URL.createObjectURL(file)),
     [files]
   );
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function load() {
+      if (!propertyId) {
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const response = await fetch(`/api/properties/${propertyId}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.error?.message ?? "No se pudo cargar");
+        }
+
+        if (!isMounted) {
+          return;
+        }
+
+        setTitle(data.title ?? "");
+        setSlug(data.slug ?? "");
+        setPrice(data.price ? String(data.price) : "");
+        setStatus(data.status ?? "disponible");
+        setOperationType(data.operationType ?? "venta");
+        setPropertyType(data.propertyType ?? "casa");
+        setBedrooms(data.bedrooms ? String(data.bedrooms) : "");
+        setBathrooms(data.bathrooms ? String(data.bathrooms) : "");
+        setParking(data.parking ? String(data.parking) : "");
+        setAreaM2(data.areaM2 ? String(data.areaM2) : "");
+        setAmenities(Array.isArray(data.amenities) ? data.amenities.join(", ") : "");
+        setAddress(data.address ?? "");
+        setLat(data.lat ? String(data.lat) : "");
+        setLng(data.lng ? String(data.lng) : "");
+        setWhatsappNumber(data.whatsappNumber ?? "");
+        setPublishedAt(
+          data.publishedAt
+            ? new Date(data.publishedAt).toISOString().slice(0, 10)
+            : ""
+        );
+        setExistingImages(data.images ?? []);
+      } catch (err) {
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : "Error inesperado");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    load();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [propertyId]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,12 +140,12 @@ export function PropertyForm({
       return;
     }
 
-    if (files.length === 0) {
+    if (files.length + existingImages.length === 0) {
       setError("Debes subir al menos una imagen.");
       return;
     }
 
-    if (files.length > 10) {
+    if (files.length + existingImages.length > 10) {
       setError("Maximo 10 imagenes por propiedad.");
       return;
     }
@@ -100,11 +174,14 @@ export function PropertyForm({
         publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
       };
 
-      const propertyResponse = await fetch("/api/properties", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(propertyPayload),
-      });
+      const propertyResponse = await fetch(
+        propertyId ? `/api/properties/${propertyId}` : "/api/properties",
+        {
+          method: propertyId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(propertyPayload),
+        }
+      );
 
       const propertyData = await propertyResponse.json();
 
@@ -112,8 +189,9 @@ export function PropertyForm({
         throw new Error(propertyData?.error?.message ?? "No se pudo crear");
       }
 
-      const uploads = await Promise.all(
-        files.map(async (file) => {
+      const uploads = files.length
+        ? await Promise.all(
+            files.map(async (file) => {
           const signatureResponse = await fetch("/api/cloudinary/signature", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -153,30 +231,33 @@ export function PropertyForm({
             url: uploadData.secure_url as string,
             publicId: uploadData.public_id as string,
           };
-        })
-      );
+            })
+          )
+        : [];
 
-      const imagesPayload = {
-        images: uploads.map((image, index) => ({
-          ...image,
-          isCover: index === coverIndex,
-          order: index,
-        })),
-      };
+      if (uploads.length > 0) {
+        const imagesPayload = {
+          images: uploads.map((image, index) => ({
+            ...image,
+            isCover: existingImages.length === 0 && index === coverIndex,
+            order: existingImages.length + index,
+          })),
+        };
 
-      const imagesResponse = await fetch(
-        `/api/properties/${propertyData.id}/images`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(imagesPayload),
+        const imagesResponse = await fetch(
+          `/api/properties/${propertyData.id}/images`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(imagesPayload),
+          }
+        );
+
+        const imagesData = await imagesResponse.json();
+
+        if (!imagesResponse.ok) {
+          throw new Error(imagesData?.error?.message ?? "No se pudo guardar");
         }
-      );
-
-      const imagesData = await imagesResponse.json();
-
-      if (!imagesResponse.ok) {
-        throw new Error(imagesData?.error?.message ?? "No se pudo guardar");
       }
 
       router.push("/properties");
@@ -195,7 +276,9 @@ export function PropertyForm({
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">Nueva propiedad</h2>
+          <h2 className="text-xl font-semibold text-slate-900">
+            {isEdit ? "Editar propiedad" : "Nueva propiedad"}
+          </h2>
           <p className="text-sm text-slate-500">
             Completa los datos principales.
           </p>
@@ -203,7 +286,7 @@ export function PropertyForm({
         <button
           className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isLoading}
         >
           {isSubmitting ? "Guardando..." : "Guardar"}
         </button>
@@ -402,6 +485,93 @@ export function PropertyForm({
             }}
           />
         </label>
+
+          {isLoading ? (
+            <p className="mt-3 text-sm text-slate-500">Cargando imagenes...</p>
+          ) : null}
+
+          {existingImages.length > 0 ? (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Imagenes actuales
+              </p>
+              <div className="mt-3 grid gap-3 md:grid-cols-5">
+                {existingImages.map((image) => (
+                  <div
+                    key={image.id}
+                    className={`relative overflow-hidden rounded-2xl border ${
+                      image.isCover ? "border-amber-500" : "border-slate-200"
+                    }`}
+                  >
+                    <img
+                      src={image.url}
+                      alt={image.publicId}
+                      className="h-24 w-full object-cover"
+                    />
+                    <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        className="rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold uppercase text-slate-700"
+                        onClick={async () => {
+                          if (!propertyId) {
+                            return;
+                          }
+
+                          const response = await fetch(
+                            `/api/properties/${propertyId}/images`,
+                            {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ publicId: image.publicId }),
+                            }
+                          );
+
+                          if (response.ok) {
+                            setExistingImages((prev) =>
+                              prev.map((item) => ({
+                                ...item,
+                                isCover: item.publicId === image.publicId,
+                              }))
+                            );
+                          }
+                        }}
+                      >
+                        {image.isCover ? "Principal" : "Hacer principal"}
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold uppercase text-rose-600"
+                        onClick={async () => {
+                          if (!propertyId) {
+                            return;
+                          }
+
+                          const response = await fetch(
+                            `/api/properties/${propertyId}/images`,
+                            {
+                              method: "DELETE",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ publicId: image.publicId }),
+                            }
+                          );
+
+                          if (response.ok) {
+                            setExistingImages((prev) =>
+                              prev.filter(
+                                (item) => item.publicId !== image.publicId
+                              )
+                            );
+                          }
+                        }}
+                      >
+                        Quitar
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
         {filePreviews.length > 0 ? (
           <div className="mt-4 grid gap-3 md:grid-cols-5">

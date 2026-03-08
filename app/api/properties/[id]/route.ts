@@ -20,6 +20,9 @@ export async function GET(
 
   const property = await prisma.property.findUnique({
     where: { id },
+    include: {
+      images: { orderBy: { order: "asc" } },
+    },
   });
 
   if (property && property.companyId !== session.user.companyId) {

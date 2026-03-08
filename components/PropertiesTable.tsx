@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 
 type Property = {
@@ -296,14 +298,24 @@ export function PropertiesTable() {
                     {formatPrice(item.price)}
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <button
-                      className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:text-rose-700"
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      disabled={isDeletingId === item.id}
-                    >
-                      {isDeletingId === item.id ? "Eliminando..." : "Eliminar"}
-                    </button>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Link
+                        className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-700"
+                        href={`/properties/${item.id}/edit`}
+                      >
+                        Editar
+                      </Link>
+                      <button
+                        className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:text-rose-700"
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={isDeletingId === item.id}
+                      >
+                        {isDeletingId === item.id
+                          ? "Eliminando..."
+                          : "Eliminar"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
