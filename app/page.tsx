@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { auth } from "@/auth";
 import { DashboardData } from "@/components/DashboardData";
 import { MapView } from "@/components/MapView";
@@ -23,9 +25,12 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700">
+            <Link
+              className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
+              href="/properties/new"
+            >
               Nueva propiedad
-            </button>
+            </Link>
             <button className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900">
               Descargar reporte
             </button>
