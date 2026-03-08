@@ -9,7 +9,12 @@ export default auth((request) => {
 
   const isPublicPath = publicPaths.some((path) => pathname.startsWith(path));
 
-  if (isPublicPath || pathname.startsWith("/api/auth")) {
+  if (
+    isPublicPath ||
+    pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/public") ||
+    pathname.startsWith("/api/public")
+  ) {
     return NextResponse.next();
   }
 
