@@ -9,8 +9,9 @@ import { propertyUpdateSchema } from "@/lib/validators";
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { session, error } = await requireSession();
 
   if (error || !session) {
@@ -18,7 +19,7 @@ export async function GET(
   }
 
   const property = await prisma.property.findUnique({
-    where: { id: params.id },
+    where: { id },
   });
 
   if (property && property.companyId !== session.user.companyId) {
@@ -34,8 +35,9 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { session, error } = await requireSession();
 
   if (error || !session) {
@@ -57,7 +59,7 @@ export async function PUT(
 
   const data = parsed.data;
   const existing = await prisma.property.findUnique({
-    where: { id: params.id },
+    where: { id },
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
@@ -66,7 +68,7 @@ export async function PUT(
 
   try {
     const property = await prisma.property.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         title: data.title,
         slug: data.slug,
@@ -102,8 +104,9 @@ export async function PUT(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await context.params;
   const { session, error } = await requireSession();
 
   if (error || !session) {
@@ -117,14 +120,14 @@ export async function DELETE(
   }
 
   const existing = await prisma.property.findUnique({
-    where: { id: params.id },
+    where: { id },
   });
 
   if (!existing || existing.companyId !== session.user.companyId) {
     return jsonError(404, "Not found");
   }
 
-  await prisma.property.delete({ where: { id: params.id } });
+  await prisma.property.delete({ where: { id } });
 
   return NextResponse.json({ status: "ok" });
 }

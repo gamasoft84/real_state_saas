@@ -25,6 +25,7 @@ export function PropertiesTable() {
   const [items, setItems] = useState<Property[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [operationFilter, setOperationFilter] = useState("all");
@@ -116,6 +117,37 @@ export function PropertiesTable() {
       return 0;
     });
   }, [items, operationFilter, query, sortBy, statusFilter, typeFilter]);
+
+  async function handleDelete(id: string) {
+    const confirmed = window.confirm(
+      "Seguro que deseas eliminar esta propiedad?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setIsDeletingId(id);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/properties/${id}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.error?.message ?? "No se pudo eliminar");
+      }
+
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error inesperado");
+    } finally {
+      setIsDeletingId(null);
+    }
+  }
 
   return (
     <div className="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm">
@@ -213,24 +245,25 @@ export function PropertiesTable() {
               <th className="px-4 py-3">Estado</th>
               <th className="px-4 py-3">Fecha</th>
               <th className="px-4 py-3 text-right">Precio</th>
+              <th className="px-4 py-3 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {isLoading ? (
               <tr>
-                <td className="px-4 py-4 text-slate-500" colSpan={6}>
+                <td className="px-4 py-4 text-slate-500" colSpan={7}>
                   Cargando...
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td className="px-4 py-4 text-rose-600" colSpan={6}>
+                <td className="px-4 py-4 text-rose-600" colSpan={7}>
                   {error}
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td className="px-4 py-4 text-slate-500" colSpan={6}>
+                <td className="px-4 py-4 text-slate-500" colSpan={7}>
                   Sin propiedades disponibles.
                 </td>
               </tr>
@@ -261,6 +294,16 @@ export function PropertiesTable() {
                   </td>
                   <td className="px-4 py-4 text-right font-semibold text-slate-900">
                     {formatPrice(item.price)}
+                  </td>
+                  <td className="px-4 py-4 text-right">
+                    <button
+                      className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:text-rose-700"
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      disabled={isDeletingId === item.id}
+                    >
+                      {isDeletingId === item.id ? "Eliminando..." : "Eliminar"}
+                    </button>
                   </td>
                 </tr>
               ))
