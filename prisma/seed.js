@@ -37,6 +37,27 @@ async function seed() {
     },
   });
 
+  const richardPasswordHash = await bcrypt.hash("gamasoft", 12);
+
+  const richardAdmin = await prisma.user.upsert({
+    where: { email: "richardgama@yahoo.com.mx" },
+    update: {
+      name: "Richard Gama",
+      role: "admin",
+      status: "active",
+      companyId: company.id,
+      passwordHash: richardPasswordHash,
+    },
+    create: {
+      name: "Richard Gama",
+      email: "richardgama@yahoo.com.mx",
+      role: "admin",
+      status: "active",
+      companyId: company.id,
+      passwordHash: richardPasswordHash,
+    },
+  });
+
   const properties = [
     {
       title: "Casa panoramica en Valle",
@@ -88,7 +109,60 @@ async function seed() {
     },
   ];
 
+  const richardProperties = Array.from({ length: 15 }, (_, index) => {
+    const number = index + 1;
+
+    return {
+      title: `Residencia premium ${number}`,
+      slug: `residencia-premium-${number}`,
+      price: 3200000 + number * 125000,
+      status: number % 3 === 0 ? "reservado" : "disponible",
+      operationType: "venta",
+      propertyType: number % 2 === 0 ? "casa" : "departamento",
+      bedrooms: 2 + (number % 4),
+      bathrooms: 2 + (number % 3),
+      parking: 1 + (number % 2),
+      areaM2: 120 + number * 8,
+      amenities: number % 2 === 0 ? ["roof", "gym"] : ["terraza", "cowork"],
+      lat: 25.63 + number * 0.002,
+      lng: -100.33 - number * 0.002,
+      address: `Zona premium ${number}, MTY`,
+      whatsappNumber: "+52 81 1234 5678",
+    };
+  });
+
   for (const property of properties) {
+    await prisma.property.upsert({
+      where: {
+        companyId_slug: {
+          companyId: company.id,
+          slug: property.slug,
+        },
+      },
+      update: {
+        title: property.title,
+        price: property.price,
+        status: property.status,
+        operationType: property.operationType,
+        propertyType: property.propertyType,
+        bedrooms: property.bedrooms ?? null,
+        bathrooms: property.bathrooms ?? null,
+        parking: property.parking ?? null,
+        areaM2: property.areaM2 ?? null,
+        amenities: property.amenities,
+        lat: property.lat ?? null,
+        lng: property.lng ?? null,
+        address: property.address ?? null,
+        whatsappNumber: property.whatsappNumber ?? null,
+      },
+      create: {
+        companyId: company.id,
+        ...property,
+      },
+    });
+  }
+
+  for (const property of richardProperties) {
     await prisma.property.upsert({
       where: {
         companyId_slug: {
@@ -167,6 +241,7 @@ async function seed() {
   console.log("Seed completado:");
   console.log("- Company:", company.slug);
   console.log("- Admin:", admin.email, "password: Admin123!");
+  console.log("- Admin:", richardAdmin.email, "password: gamasoft");
 }
 
 seed()
