@@ -1,4 +1,3 @@
-import { LogoutButton } from "@/components/LogoutButton";
 import { MapView } from "@/components/MapView";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertyGallery } from "@/components/PropertyGallery";
@@ -59,7 +58,6 @@ export default function Home() {
             <button className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900">
               Descargar reporte
             </button>
-            <LogoutButton />
           </div>
         </div>
       </header>
