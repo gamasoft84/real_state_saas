@@ -68,20 +68,69 @@ export default async function PublicTerrainsPage({
               imagenes y ubicacion. Agenda una visita con nuestro equipo.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {company.whatsappNumber ? (
+              <a
+                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800"
+                href={`tel:${(company.whatsappNumber ?? "").replace(/\D/g, "")}`}
+                aria-label="Llamar"
+                title="Llamar"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M6.7 2.5c.4-.3.9-.3 1.3 0l2.7 2.2c.4.3.5.9.2 1.4l-1.2 2c-.2.4-.2.8 0 1.2 1.1 2 2.7 3.6 4.7 4.7.4.2.8.2 1.2 0l2-1.2c.5-.3 1.1-.2 1.4.2l2.2 2.7c.3.4.3.9 0 1.3l-1.6 1.9c-.4.5-1 .8-1.6.8-7.3 0-13.2-5.9-13.2-13.2 0-.6.3-1.2.8-1.6l1.9-1.6z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </a>
+            ) : null}
+            {company.whatsappNumber ? (
+              <a
+                className="inline-flex h-12 items-center gap-2 rounded-2xl bg-emerald-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600"
+                href={`https://wa.me/${(company.whatsappNumber ?? "").replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M12 2a10 10 0 0 0-8.4 15.4L2 22l4.8-1.6A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16c-1.4 0-2.7-.3-3.8-.8l-.3-.1-2.8.9.9-2.7-.2-.3A8 8 0 0 1 12 4zm3.6 10.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.2.2-.3.2-.6.1-.2-.1-.9-.3-1.7-1-.6-.5-1-1.2-1.1-1.4-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.2.2-.4.1-.1 0-.3 0-.4-.1-.1-.6-1.5-.9-2-.2-.5-.5-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2 0 1.2.9 2.3 1 2.4.1.2 1.8 2.8 4.4 3.9.6.3 1.1.5 1.5.6.6.2 1.1.2 1.5.1.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z" />
+                </svg>
+              </a>
+            ) : null}
             <a
-              className="rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
-              href={`https://wa.me/${(company.whatsappNumber ?? "").replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Hablar por WhatsApp
-            </a>
-            <a
-              className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600"
               href="mailto:ventas@inmobiliaria.com"
             >
-              Solicitar informacion
+              Contactar
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M4 8l8 6 8-6"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
             </a>
           </div>
         </div>
