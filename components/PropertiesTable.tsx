@@ -15,6 +15,7 @@ type Property = {
   operationType: string;
   propertyType: string;
   createdAt: string;
+  images?: Array<{ isCover: boolean }>;
 };
 
 function formatPrice(value: number) {
@@ -444,6 +445,12 @@ export function PropertiesTable() {
               </tr>
             ) : (
               rows.map((item) => (
+                (() => {
+                  const imagesCount = item.images?.length ?? 0;
+                  const hasCover = item.images?.some((image) => image.isCover);
+                  const extraCount = Math.max(0, imagesCount - (hasCover ? 1 : 0));
+
+                  return (
                 <tr key={item.id}>
                   <td className="px-4 py-4">
                     <div className="font-semibold text-slate-900">
@@ -452,6 +459,21 @@ export function PropertiesTable() {
                     <p className="text-xs text-slate-500">
                       {item.address ?? "Sin direccion"}
                     </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase text-slate-500">
+                      {hasCover ? (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
+                          {extraCount > 0
+                            ? `Cover + ${extraCount} fotos`
+                            : "Cover"}
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">
+                          {imagesCount > 0
+                            ? `Sin cover + ${imagesCount} fotos`
+                            : "Sin cover"}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-4 capitalize text-slate-600">
                     {item.operationType}
@@ -577,6 +599,8 @@ export function PropertiesTable() {
                     </div>
                   </td>
                 </tr>
+                  );
+                })()
               ))
             )}
           </tbody>
