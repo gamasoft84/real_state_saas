@@ -303,13 +303,13 @@ export function PropertiesTable() {
                   <td className="px-4 py-4 text-slate-600">
                     {item.lat != null && item.lng != null ? (
                       <span
-                        className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1"
+                        className="inline-flex items-center rounded-full px-3 py-1.5"
                         aria-label="Con mapa"
                         title="Con mapa"
                       >
                         <svg
                           aria-hidden="true"
-                          className="h-4 w-4 text-[#EA4335]"
+                          className="h-5 w-5 text-[#0F9D58]"
                           viewBox="0 0 24 24"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
