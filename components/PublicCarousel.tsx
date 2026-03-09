@@ -217,7 +217,7 @@ export function PublicCarousel({
               <>
                 <button
                   type="button"
-                  className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow"
+                  className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white shadow"
                   onClick={() =>
                     setIndex((currentIndex) =>
                       currentIndex === 0 ? slides.length - 1 : currentIndex - 1
@@ -234,7 +234,7 @@ export function PublicCarousel({
                     <path
                       d="M15 6l-6 6 6 6"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      strokeWidth="1.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -242,7 +242,7 @@ export function PublicCarousel({
                 </button>
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow"
+                  className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white shadow"
                   onClick={() =>
                     setIndex((currentIndex) => (currentIndex + 1) % slides.length)
                   }
@@ -257,7 +257,7 @@ export function PublicCarousel({
                     <path
                       d="M9 6l6 6-6 6"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      strokeWidth="1.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
