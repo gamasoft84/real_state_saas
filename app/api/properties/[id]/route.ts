@@ -130,7 +130,13 @@ export async function DELETE(
     return jsonError(404, "Not found");
   }
 
-  await prisma.property.delete({ where: { id } });
+  try {
+    await prisma.propertyImage.deleteMany({ where: { propertyId: id } });
+    await prisma.sale.deleteMany({ where: { propertyId: id } });
+    await prisma.property.delete({ where: { id } });
 
-  return NextResponse.json({ status: "ok" });
+    return NextResponse.json({ status: "ok" });
+  } catch (error) {
+    return jsonError(500, "No se pudo eliminar la propiedad");
+  }
 }
