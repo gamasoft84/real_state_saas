@@ -36,6 +36,24 @@ export function PropertiesTable() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("price-desc");
 
+  function toggleSort(base: string) {
+    setSortBy((prev) => {
+      const asc = `${base}-asc`;
+      const desc = `${base}-desc`;
+      if (prev === asc) {
+        return desc;
+      }
+      if (prev === desc) {
+        return asc;
+      }
+      return asc;
+    });
+  }
+
+  function isActiveSort(base: string) {
+    return sortBy.startsWith(`${base}-`);
+  }
+
   useEffect(() => {
     let isMounted = true;
 
@@ -117,6 +135,34 @@ export function PropertiesTable() {
       }
       if (sortBy === "title-desc") {
         return b.title.localeCompare(a.title);
+      }
+      if (sortBy === "operation-asc") {
+        return a.operationType.localeCompare(b.operationType);
+      }
+      if (sortBy === "operation-desc") {
+        return b.operationType.localeCompare(a.operationType);
+      }
+      if (sortBy === "type-asc") {
+        return a.propertyType.localeCompare(b.propertyType);
+      }
+      if (sortBy === "type-desc") {
+        return b.propertyType.localeCompare(a.propertyType);
+      }
+      if (sortBy === "status-asc") {
+        return a.status.localeCompare(b.status);
+      }
+      if (sortBy === "status-desc") {
+        return b.status.localeCompare(a.status);
+      }
+      if (sortBy === "location-asc") {
+        const aHas = a.lat != null && a.lng != null ? 1 : 0;
+        const bHas = b.lat != null && b.lng != null ? 1 : 0;
+        return aHas - bHas;
+      }
+      if (sortBy === "location-desc") {
+        const aHas = a.lat != null && a.lng != null ? 1 : 0;
+        const bHas = b.lat != null && b.lng != null ? 1 : 0;
+        return bHas - aHas;
       }
       return 0;
     });
@@ -217,12 +263,20 @@ export function PropertiesTable() {
           value={sortBy}
           onChange={(event) => setSortBy(event.target.value)}
         >
+          <option value="title-asc">Titulo (A-Z)</option>
+          <option value="title-desc">Titulo (Z-A)</option>
+          <option value="operation-asc">Operacion (A-Z)</option>
+          <option value="operation-desc">Operacion (Z-A)</option>
+          <option value="type-asc">Tipo (A-Z)</option>
+          <option value="type-desc">Tipo (Z-A)</option>
+          <option value="status-asc">Estado (A-Z)</option>
+          <option value="status-desc">Estado (Z-A)</option>
+          <option value="location-desc">Ubicacion (con mapa primero)</option>
+          <option value="location-asc">Ubicacion (sin mapa primero)</option>
           <option value="price-desc">Precio (mayor a menor)</option>
           <option value="price-asc">Precio (menor a mayor)</option>
           <option value="date-desc">Fecha (reciente)</option>
           <option value="date-asc">Fecha (antigua)</option>
-          <option value="title-asc">Titulo (A-Z)</option>
-          <option value="title-desc">Titulo (Z-A)</option>
         </select>
         <button
           className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
@@ -243,13 +297,91 @@ export function PropertiesTable() {
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
             <tr>
-              <th className="px-4 py-3">Titulo</th>
-              <th className="px-4 py-3">Operacion</th>
-              <th className="px-4 py-3">Tipo</th>
-              <th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3">Ubicacion</th>
-              <th className="px-4 py-3">Fecha</th>
-              <th className="px-4 py-3 text-right">Precio</th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("title") ? "text-slate-900" : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("title")}
+                >
+                  Titulo
+                </button>
+              </th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("operation")
+                      ? "text-slate-900"
+                      : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("operation")}
+                >
+                  Operacion
+                </button>
+              </th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("type") ? "text-slate-900" : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("type")}
+                >
+                  Tipo
+                </button>
+              </th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("status")
+                      ? "text-slate-900"
+                      : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("status")}
+                >
+                  Estado
+                </button>
+              </th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("location")
+                      ? "text-slate-900"
+                      : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("location")}
+                >
+                  Ubicacion
+                </button>
+              </th>
+              <th className="px-4 py-3">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("date") ? "text-slate-900" : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("date")}
+                >
+                  Fecha
+                </button>
+              </th>
+              <th className="px-4 py-3 text-right">
+                <button
+                  className={`inline-flex items-center gap-1 ${
+                    isActiveSort("price")
+                      ? "text-slate-900"
+                      : "text-slate-500"
+                  }`}
+                  type="button"
+                  onClick={() => toggleSort("price")}
+                >
+                  Precio
+                </button>
+              </th>
               <th className="px-4 py-3 text-right">Acciones</th>
             </tr>
           </thead>
