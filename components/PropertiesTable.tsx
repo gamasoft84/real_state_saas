@@ -54,6 +54,37 @@ export function PropertiesTable() {
     return sortBy.startsWith(`${base}-`);
   }
 
+  function renderSortArrow(base: string) {
+    if (!isActiveSort(base)) {
+      return (
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5 text-slate-400"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path d="M10 3l4 5H6l4-5zm0 14l-4-5h8l-4 5z" />
+        </svg>
+      );
+    }
+
+    const isAsc = sortBy.endsWith("-asc");
+    return (
+      <svg
+        aria-hidden="true"
+        className="h-3.5 w-3.5 text-slate-900"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+      >
+        {isAsc ? (
+          <path d="M10 4l5 6H5l5-6z" />
+        ) : (
+          <path d="M10 16l-5-6h10l-5 6z" />
+        )}
+      </svg>
+    );
+  }
+
   useEffect(() => {
     let isMounted = true;
 
@@ -306,6 +337,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("title")}
                 >
                   Titulo
+                  {renderSortArrow("title")}
                 </button>
               </th>
               <th className="px-4 py-3">
@@ -319,6 +351,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("operation")}
                 >
                   Operacion
+                  {renderSortArrow("operation")}
                 </button>
               </th>
               <th className="px-4 py-3">
@@ -330,6 +363,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("type")}
                 >
                   Tipo
+                  {renderSortArrow("type")}
                 </button>
               </th>
               <th className="px-4 py-3">
@@ -343,6 +377,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("status")}
                 >
                   Estado
+                  {renderSortArrow("status")}
                 </button>
               </th>
               <th className="px-4 py-3">
@@ -356,6 +391,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("location")}
                 >
                   Ubicacion
+                  {renderSortArrow("location")}
                 </button>
               </th>
               <th className="px-4 py-3">
@@ -367,6 +403,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("date")}
                 >
                   Fecha
+                  {renderSortArrow("date")}
                 </button>
               </th>
               <th className="px-4 py-3 text-right">
@@ -380,6 +417,7 @@ export function PropertiesTable() {
                   onClick={() => toggleSort("price")}
                 >
                   Precio
+                  {renderSortArrow("price")}
                 </button>
               </th>
               <th className="px-4 py-3 text-right">Acciones</th>
@@ -467,22 +505,70 @@ export function PropertiesTable() {
                     {formatPrice(item.price)}
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <div className="flex flex-wrap justify-end gap-2">
+                    <div className="flex flex-nowrap justify-end gap-2">
                       <Link
-                        className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-700"
+                        className="inline-flex items-center justify-center rounded-full border border-slate-200 p-2 text-slate-600 transition hover:border-slate-300 hover:text-slate-700"
                         href={`/properties/${item.id}/edit`}
+                        aria-label="Editar"
+                        title="Editar"
                       >
-                        Editar
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M4 20h4l10.5-10.5-4-4L4 16v4z"
+                            fill="currentColor"
+                          />
+                          <path
+                            d="M14.5 5.5l4 4"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
                       </Link>
                       <button
-                        className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:text-rose-700"
+                        className="inline-flex items-center justify-center rounded-full border border-rose-200 p-2 text-rose-600 transition hover:border-rose-300 hover:text-rose-700"
                         type="button"
                         onClick={() => handleDelete(item.id)}
                         disabled={isDeletingId === item.id}
+                        aria-label="Eliminar"
+                        title="Eliminar"
                       >
-                        {isDeletingId === item.id
-                          ? "Eliminando..."
-                          : "Eliminar"}
+                        {isDeletingId === item.id ? (
+                          <span className="text-[10px] font-semibold uppercase">
+                            ...
+                          </span>
+                        ) : (
+                          <svg
+                            aria-hidden="true"
+                            className="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M6 7h12"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M9 7v11m6-11v11"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M10 4h4l1 2H9l1-2z"
+                              fill="currentColor"
+                            />
+                          </svg>
+                        )}
                       </button>
                     </div>
                   </td>
