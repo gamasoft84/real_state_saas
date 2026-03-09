@@ -54,6 +54,7 @@ model Company {
   status          String     @default("active")
   phone           String?
   whatsappNumber  String?
+  theme           String     @default("obsidiana-oro")
   createdAt       DateTime   @default(now())
   users           User[]
   properties      Property[]

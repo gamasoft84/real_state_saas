@@ -3,6 +3,7 @@ import { Manrope, Playfair_Display } from "next/font/google";
 
 import { PublicPropertiesList } from "@/components/PublicPropertiesList";
 import { prisma } from "@/lib/prisma";
+import { getTheme } from "@/lib/themes";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -28,6 +29,8 @@ export default async function PublicTerrainsPage({
     notFound();
   }
 
+  const theme = getTheme(company.theme);
+
   const properties = await prisma.property.findMany({
     where: {
       companyId: company.id,
@@ -43,10 +46,20 @@ export default async function PublicTerrainsPage({
 
   return (
     <div
-      className={`min-h-screen bg-[radial-gradient(1200px_circle_at_20%_-10%,_#19141e_0,_#0f0c12_45%,_#09070c_100%)] pb-20 ${playfair.variable} ${manrope.variable} [--ink:#f7f3ea] [--accent:#d6b36a] [--accent-strong:#caa356] [--accent-2:#7a5c2e] [--panel:#151017] [--panel-strong:#1d1620] [--stroke:#2a2230] [--muted:#b5a99a]`}
+      className={`min-h-screen pb-20 ${playfair.variable} ${manrope.variable}`}
+      style={{
+        ...theme.vars,
+        backgroundImage: theme.publicBg,
+      }}
     >
-      <div className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full bg-[#2b1f2f]/70 blur-3xl" />
-      <div className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full bg-[#3a2a1f]/60 blur-3xl" />
+      <div
+        className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full blur-3xl"
+        style={{ backgroundColor: theme.glow1 }}
+      />
+      <div
+        className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full blur-3xl"
+        style={{ backgroundColor: theme.glow2 }}
+      />
 
       <header className="border-b border-[color:var(--stroke)] bg-[color:var(--panel)]/90 backdrop-blur">
         <div className="container flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between">
