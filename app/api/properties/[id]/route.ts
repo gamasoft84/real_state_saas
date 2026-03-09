@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 
 import { Prisma } from "@prisma/client";
@@ -131,6 +132,51 @@ export async function DELETE(
   }
 
   try {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+    if (!cloudName || !apiKey || !apiSecret) {
+      return jsonError(500, "Cloudinary no configurado");
+    }
+
+    const images = await prisma.propertyImage.findMany({
+      where: { propertyId: id },
+      select: { publicId: true },
+    });
+
+    if (images.length > 0) {
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      await Promise.all(
+        images.map(async (image) => {
+          const signatureBase = `public_id=${image.publicId}&timestamp=${timestamp}${apiSecret}`;
+          const signature = crypto
+            .createHash("sha1")
+            .update(signatureBase)
+            .digest("hex");
+
+          const body = new URLSearchParams({
+            public_id: image.publicId,
+            api_key: apiKey,
+            timestamp,
+            signature,
+          });
+
+          const response = await fetch(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+            {
+              method: "POST",
+              body,
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Cloudinary delete failed");
+          }
+        })
+      );
+    }
+
     await prisma.propertyImage.deleteMany({ where: { propertyId: id } });
     await prisma.sale.deleteMany({ where: { propertyId: id } });
     await prisma.property.delete({ where: { id } });
