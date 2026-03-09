@@ -464,6 +464,10 @@ export function PropertiesTable() {
                       <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">
                         {item.status}
                       </span>
+                    ) : item.status.toLowerCase() === "vendido" ? (
+                      <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase text-rose-700">
+                        {item.status}
+                      </span>
                     ) : (
                       <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase text-amber-700">
                         {item.status}

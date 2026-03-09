@@ -64,11 +64,24 @@ export function PropertyForm({
   const [files, setFiles] = useState<File[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
   const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
+  const [isDragActive, setIsDragActive] = useState(false);
 
   const filePreviews = useMemo(
     () => files.map((file) => URL.createObjectURL(file)),
     [files]
   );
+
+  function addFiles(nextFiles: File[]) {
+    if (nextFiles.length === 0) {
+      return;
+    }
+
+    setFiles((prev) => {
+      const combined = [...prev, ...nextFiles].slice(0, 10);
+      return combined;
+    });
+    setCoverIndex((prev) => (prev < 0 ? 0 : prev));
+  }
 
   useEffect(() => {
     let isMounted = true;
@@ -473,18 +486,56 @@ export function PropertyForm({
       <div className="mt-6">
         <label className="text-sm font-semibold text-slate-700">
           Imagenes (max 10)
+        </label>
+        <div
+          className={`mt-2 rounded-2xl border border-dashed bg-white px-4 py-6 text-center text-sm transition ${
+            isDragActive
+              ? "border-emerald-400 bg-emerald-50/70"
+              : "border-slate-200"
+          }`}
+          onDragEnter={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsDragActive(true);
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsDragActive(true);
+          }}
+          onDragLeave={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsDragActive(false);
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsDragActive(false);
+            const dropped = Array.from(event.dataTransfer.files ?? []).filter(
+              (file) => file.type.startsWith("image/")
+            );
+            addFiles(dropped);
+          }}
+        >
+          <p className="font-semibold text-slate-700">
+            Arrastra y suelta imagenes aqui
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            o selecciona archivos desde tu equipo
+          </p>
           <input
-            className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"
+            className="mt-4 w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm"
             type="file"
             accept="image/*"
             multiple
             onChange={(event) => {
               const selected = Array.from(event.target.files ?? []);
-              setFiles(selected.slice(0, 10));
-              setCoverIndex(0);
+              addFiles(selected);
+              event.currentTarget.value = "";
             }}
           />
-        </label>
+        </div>
 
           {isLoading ? (
             <p className="mt-3 text-sm text-slate-500">Cargando imagenes...</p>
