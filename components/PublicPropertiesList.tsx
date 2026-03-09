@@ -92,29 +92,29 @@ export function PublicPropertiesList({
 
   return (
     <div className="grid gap-10">
-      <section className="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm">
+      <section className="rounded-3xl border border-[color:var(--stroke)] bg-[color:var(--panel)]/95 p-5 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-[color:var(--ink)]">
               Buscar propiedades
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[color:var(--muted)]">
               Filtra por tipo, operacion o estado.
             </p>
           </div>
-          <div className="text-sm font-semibold text-slate-600">
+          <div className="text-sm font-semibold text-[color:var(--muted)]">
             {filteredItems.length} resultados
           </div>
         </div>
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 lg:flex-row lg:items-center">
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[color:var(--stroke)] bg-[color:var(--panel-strong)]/70 p-4 text-sm text-[color:var(--muted)] lg:flex-row lg:items-center">
           <input
-            className="w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm focus:border-slate-400 focus:outline-none lg:max-w-xs"
+            className="w-full rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-sm text-[color:var(--ink)] focus:border-[color:var(--accent)] focus:outline-none lg:max-w-xs"
             placeholder="Buscar por titulo o direccion"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
           <select
-            className="rounded-full border border-slate-200 bg-white px-4 py-2"
+            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
           >
@@ -126,7 +126,7 @@ export function PublicPropertiesList({
             ))}
           </select>
           <select
-            className="rounded-full border border-slate-200 bg-white px-4 py-2"
+            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
             value={operationFilter}
             onChange={(event) => setOperationFilter(event.target.value)}
           >
@@ -138,7 +138,7 @@ export function PublicPropertiesList({
             ))}
           </select>
           <select
-            className="rounded-full border border-slate-200 bg-white px-4 py-2"
+            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
             value={typeFilter}
             onChange={(event) => setTypeFilter(event.target.value)}
           >
@@ -150,7 +150,7 @@ export function PublicPropertiesList({
             ))}
           </select>
           <button
-            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+            className="rounded-full border border-[color:var(--stroke)] px-4 py-2 text-sm font-semibold text-[color:var(--ink)] transition hover:border-[color:var(--accent)]"
             type="button"
             onClick={() => {
               setQuery("");
@@ -165,11 +165,11 @@ export function PublicPropertiesList({
       </section>
 
       {filteredItems.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-12 text-center">
-          <h2 className="text-2xl font-semibold text-slate-800">
+        <div className="rounded-3xl border border-dashed border-[color:var(--stroke)] bg-[color:var(--panel)]/90 p-12 text-center">
+          <h2 className="text-2xl font-semibold text-[color:var(--ink)]">
             No hay propiedades disponibles
           </h2>
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-3 text-sm text-[color:var(--muted)]">
             Ajusta los filtros o consulta mas tarde.
           </p>
         </div>
@@ -181,41 +181,41 @@ export function PublicPropertiesList({
             <article
               key={property.id}
               id={`terrain-${property.id}`}
-              className="grid gap-6 overflow-hidden rounded-3xl border border-slate-200/70 bg-white/95 p-6 shadow-sm lg:grid-cols-[1.15fr_1fr]"
+              className="grid gap-6 overflow-hidden rounded-3xl border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] p-6 shadow-sm lg:grid-cols-[1.15fr_1fr]"
             >
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-600">
+                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--accent-2)]">
                     {property.status}
                   </span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">
+                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
                     {property.propertyType}
                   </span>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">
+                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
                     {property.operationType}
                   </span>
                 </div>
-                <h2 className="text-2xl font-semibold text-slate-900">
+                <h2 className="text-2xl font-semibold text-[color:var(--ink)]">
                   {property.title}
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-[color:var(--muted)]">
                   {property.address ?? "Ubicacion por confirmar"}
                 </p>
-                <div className="flex flex-wrap gap-6 text-sm text-slate-600">
+                <div className="flex flex-wrap gap-6 text-sm text-[color:var(--muted)]">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
                       Precio
                     </p>
-                    <p className="text-lg font-semibold text-slate-900">
+                    <p className="text-lg font-semibold text-[color:var(--ink)]">
                       {formatPrice(property.price)}
                     </p>
                   </div>
                   {property.areaM2 ? (
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                      <p className="text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
                         Area
                       </p>
-                      <p className="text-lg font-semibold text-slate-900">
+                      <p className="text-lg font-semibold text-[color:var(--ink)]">
                         {property.areaM2} m2
                       </p>
                     </div>
@@ -224,14 +224,14 @@ export function PublicPropertiesList({
 
                 {property.amenities.length > 0 ? (
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
                       Detalles
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {property.amenities.map((amenity) => (
                         <span
                           key={amenity}
-                          className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700"
+                          className="rounded-full bg-[#ffe6c7] px-3 py-1 text-xs font-semibold text-[#9b4d10]"
                         >
                           {amenity}
                         </span>
@@ -243,7 +243,7 @@ export function PublicPropertiesList({
                 <div className="mt-auto flex flex-wrap gap-3">
                   {property.whatsappNumber || whatsappNumber ? (
                     <a
-                      className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
+                      className="rounded-full bg-[color:var(--ink)] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
                       href={`https://wa.me/${(property.whatsappNumber ?? whatsappNumber ?? "").replace(/\D/g, "")}`}
                       target="_blank"
                       rel="noreferrer"
@@ -253,7 +253,7 @@ export function PublicPropertiesList({
                   ) : null}
                   {property.lat && property.lng ? (
                     <a
-                      className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+                      className="rounded-full border border-[color:var(--stroke)] px-5 py-2 text-sm font-semibold text-[color:var(--ink)] transition hover:border-[color:var(--accent)]"
                       href={`https://www.google.com/maps?q=${property.lat},${property.lng}`}
                       target="_blank"
                       rel="noreferrer"
@@ -284,13 +284,13 @@ export function PublicPropertiesList({
         })
       )}
 
-      <section className="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm">
+      <section className="rounded-3xl border border-[color:var(--stroke)] bg-[color:var(--panel)]/95 p-6 shadow-sm">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-slate-900">
+            <h2 className="text-2xl font-semibold text-[color:var(--ink)]">
               Mapa de ubicaciones
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[color:var(--muted)]">
               Selecciona un marcador para ir al detalle.
             </p>
           </div>

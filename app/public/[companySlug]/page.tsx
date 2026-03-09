@@ -43,25 +43,25 @@ export default async function PublicTerrainsPage({
 
   return (
     <div
-      className={`min-h-screen bg-[radial-gradient(circle_at_top,_#fff3db,_#f6f1e9_45%,_#e9e1d6)] pb-20 ${playfair.variable} ${manrope.variable}`}
+      className={`min-h-screen bg-[radial-gradient(1200px_circle_at_20%_-10%,_#fff0d8_0,_#f6e7d2_40%,_#ead8c2_70%,_#e2cfb7_100%)] pb-20 ${playfair.variable} ${manrope.variable} [--ink:#1b1f2a] [--accent:#f26b4f] [--accent-strong:#e55637] [--accent-2:#1f9d55] [--panel:#fff8f0] [--panel-strong:#ffffff] [--stroke:#eddcc8] [--muted:#6b5f55]`}
     >
-      <div className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl" />
-      <div className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full bg-rose-200/40 blur-3xl" />
+      <div className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full bg-[#ffd9b8]/60 blur-3xl" />
+      <div className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full bg-[#f7b9a5]/50 blur-3xl" />
 
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
+      <header className="border-b border-[color:var(--stroke)] bg-[color:var(--panel)]/90 backdrop-blur">
         <div className="container flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--accent)]">
               Propiedades disponibles
             </p>
             <h1
-              className="text-4xl font-semibold text-slate-900 md:text-5xl"
+              className="text-4xl font-semibold text-[color:var(--ink)] md:text-5xl"
               style={{ fontFamily: "var(--font-playfair)" }}
             >
               {company.name}
             </h1>
             <p
-              className="max-w-2xl text-base text-slate-600 md:text-lg"
+              className="max-w-2xl text-base text-[color:var(--muted)] md:text-lg"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
               Explora propiedades disponibles. Cada ficha incluye detalles,
@@ -71,7 +71,7 @@ export default async function PublicTerrainsPage({
           <div className="flex flex-wrap items-center gap-3">
             {company.whatsappNumber ? (
               <a
-                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] text-[color:var(--ink)] shadow-sm transition hover:border-[color:var(--accent)]"
                 href={`tel:${(company.whatsappNumber ?? "").replace(/\D/g, "")}`}
                 aria-label="Llamar"
                 title="Llamar"
@@ -91,7 +91,7 @@ export default async function PublicTerrainsPage({
             ) : null}
             {company.whatsappNumber ? (
               <a
-                className="inline-flex h-12 items-center gap-2 rounded-2xl bg-emerald-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600"
+                className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[color:var(--accent-2)] px-6 text-sm font-semibold text-white shadow-sm transition hover:brightness-95"
                 href={`https://wa.me/${(company.whatsappNumber ?? "").replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
@@ -108,7 +108,7 @@ export default async function PublicTerrainsPage({
               </a>
             ) : null}
             <a
-              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600"
+              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[color:var(--accent)] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[color:var(--accent-strong)]"
               href="mailto:ventas@inmobiliaria.com"
             >
               Contactar
