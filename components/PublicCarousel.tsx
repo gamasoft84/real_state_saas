@@ -20,18 +20,6 @@ export function PublicCarousel({
   const dragRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (slides.length <= 1) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setIndex((current) => (current + 1) % slides.length);
-    }, 4500);
-
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
-  useEffect(() => {
     if (!isOpen) {
       return;
     }
@@ -104,40 +92,16 @@ export function PublicCarousel({
           </span>
         </button>
       {slides.length > 1 ? (
-        <>
-          <button
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase text-slate-700 shadow"
-            type="button"
-            onClick={() =>
-              setIndex((currentIndex) =>
-                currentIndex === 0 ? slides.length - 1 : currentIndex - 1
-              )
-            }
-          >
-            Prev
-          </button>
-          <button
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase text-slate-700 shadow"
-            type="button"
-            onClick={() =>
-              setIndex((currentIndex) => (currentIndex + 1) % slides.length)
-            }
-          >
-            Next
-          </button>
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
-            {slides.map((_, dotIndex) => (
-              <span
-                key={dotIndex}
-                className={`h-2 w-2 rounded-full ${
-                  dotIndex === index
-                    ? "bg-white"
-                    : "bg-white/50"
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+          {slides.map((_, dotIndex) => (
+            <span
+              key={dotIndex}
+              className={`h-2 w-2 rounded-full ${
+                dotIndex === index ? "bg-white" : "bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
       ) : null}
       </div>
 
