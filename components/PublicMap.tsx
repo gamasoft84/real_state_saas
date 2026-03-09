@@ -64,6 +64,8 @@ export function PublicMap({
         zoomControl: true,
       });
 
+      const bounds = new window.google.maps.LatLngBounds();
+
       items.forEach((item) => {
         const marker = new window.google.maps.Marker({
           position: { lat: item.lat, lng: item.lng },
@@ -71,8 +73,11 @@ export function PublicMap({
           title: item.title,
         });
 
+        bounds.extend(marker.getPosition() as google.maps.LatLng);
         marker.addListener("click", () => onSelect(item.id));
       });
+
+      map.fitBounds(bounds);
 
       setStatus("ready");
     }
