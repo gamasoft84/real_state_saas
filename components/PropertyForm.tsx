@@ -65,6 +65,7 @@ export function PropertyForm({
   const [coverIndex, setCoverIndex] = useState(0);
   const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
   const [isDragActive, setIsDragActive] = useState(false);
+  const maxImages = 10;
 
   const filePreviews = useMemo(
     () => files.map((file) => URL.createObjectURL(file)),
@@ -77,10 +78,31 @@ export function PropertyForm({
     }
 
     setFiles((prev) => {
-      const combined = [...prev, ...nextFiles].slice(0, 10);
+      const combined = [...prev, ...nextFiles].slice(0, maxImages);
       return combined;
     });
     setCoverIndex((prev) => (prev < 0 ? 0 : prev));
+  }
+
+  function removeFileAt(index: number) {
+    setFiles((prev) => {
+      const next = prev.filter((_, current) => current !== index);
+
+      setCoverIndex((current) => {
+        if (next.length === 0) {
+          return 0;
+        }
+        if (index === current) {
+          return Math.min(index, next.length - 1);
+        }
+        if (index < current) {
+          return Math.max(0, current - 1);
+        }
+        return current;
+      });
+
+      return next;
+    });
   }
 
   useEffect(() => {
@@ -485,7 +507,7 @@ export function PropertyForm({
 
       <div className="mt-6">
         <label className="text-sm font-semibold text-slate-700">
-          Imagenes (max 10)
+          Imagenes (max {maxImages})
         </label>
         <div
           className={`mt-2 rounded-2xl border border-dashed bg-white px-4 py-6 text-center text-sm transition ${
@@ -523,6 +545,9 @@ export function PropertyForm({
           </p>
           <p className="mt-1 text-xs text-slate-500">
             o selecciona archivos desde tu equipo
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Restantes: {Math.max(0, maxImages - existingImages.length - files.length)}
           </p>
           <input
             className="mt-4 w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm"
@@ -637,6 +662,40 @@ export function PropertyForm({
                 }`}
                 onClick={() => setCoverIndex(index)}
               >
+                <button
+                  type="button"
+                  className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-rose-600"
+                  aria-label="Quitar"
+                  title="Quitar"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    removeFileAt(index);
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M9 3h6l1 2h4v2H4V5h4l1-2z"
+                      fill="currentColor"
+                    />
+                    <path
+                      d="M6 9v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M10 12v6m4-6v6"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
                 <img
                   src={preview}
                   alt={`Preview ${index + 1}`}
