@@ -62,6 +62,12 @@ export function PublicMap({
         zoom: 12,
         disableDefaultUI: true,
         zoomControl: true,
+        mapTypeControl: true,
+        mapTypeControlOptions: {
+          style: window.google.maps.MapTypeControlStyle.DROPDOWN_MENU,
+          position: window.google.maps.ControlPosition.TOP_RIGHT,
+          mapTypeIds: ["roadmap", "satellite", "hybrid"],
+        },
       });
 
       const bounds = new window.google.maps.LatLngBounds();

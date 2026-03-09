@@ -175,7 +175,11 @@ export function PublicPropertiesList({
         </div>
       ) : (
         filteredItems.map((property) => {
-          const images = property.images.map((image) => image.url);
+          const cover = property.images.find((image) => image.isCover)?.url;
+          const rest = property.images
+            .filter((image) => image.url !== cover)
+            .map((image) => image.url);
+          const images = cover ? [cover, ...rest] : rest;
 
           return (
             <article
