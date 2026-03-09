@@ -106,15 +106,15 @@ export function PublicPropertiesList({
             {filteredItems.length} resultados
           </div>
         </div>
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[color:var(--stroke)] bg-[color:var(--panel-strong)]/70 p-4 text-sm text-[color:var(--muted)] lg:flex-row lg:items-center">
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[color:var(--stroke)] bg-[color:var(--panel-strong)]/85 p-4 text-sm text-[color:var(--muted)] lg:flex-row lg:items-center">
           <input
-            className="w-full rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-sm text-[color:var(--ink)] focus:border-[color:var(--accent)] focus:outline-none lg:max-w-xs"
+            className="w-full rounded-full border border-[color:var(--stroke)] bg-[#0b090d] px-4 py-2 text-sm text-[color:var(--ink)] placeholder:text-[color:var(--muted)] focus:border-[color:var(--accent)] focus:outline-none lg:max-w-xs"
             placeholder="Buscar por titulo o direccion"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
           <select
-            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
+            className="rounded-full border border-[color:var(--stroke)] bg-[#0b090d] px-4 py-2 text-[color:var(--ink)]"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
           >
@@ -126,7 +126,7 @@ export function PublicPropertiesList({
             ))}
           </select>
           <select
-            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
+            className="rounded-full border border-[color:var(--stroke)] bg-[#0b090d] px-4 py-2 text-[color:var(--ink)]"
             value={operationFilter}
             onChange={(event) => setOperationFilter(event.target.value)}
           >
@@ -138,7 +138,7 @@ export function PublicPropertiesList({
             ))}
           </select>
           <select
-            className="rounded-full border border-[color:var(--stroke)] bg-[color:var(--panel-strong)] px-4 py-2 text-[color:var(--ink)]"
+            className="rounded-full border border-[color:var(--stroke)] bg-[#0b090d] px-4 py-2 text-[color:var(--ink)]"
             value={typeFilter}
             onChange={(event) => setTypeFilter(event.target.value)}
           >
@@ -185,13 +185,13 @@ export function PublicPropertiesList({
             >
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--accent-2)]">
+                  <span className="rounded-full bg-[#0b090d] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--accent)]">
                     {property.status}
                   </span>
-                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
+                  <span className="rounded-full bg-[#0b090d] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
                     {property.propertyType}
                   </span>
-                  <span className="rounded-full bg-[color:var(--panel)] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
+                  <span className="rounded-full bg-[#0b090d] px-3 py-1 text-xs font-semibold uppercase text-[color:var(--ink)]">
                     {property.operationType}
                   </span>
                 </div>
@@ -231,7 +231,7 @@ export function PublicPropertiesList({
                       {property.amenities.map((amenity) => (
                         <span
                           key={amenity}
-                          className="rounded-full bg-[#ffe6c7] px-3 py-1 text-xs font-semibold text-[#9b4d10]"
+                          className="rounded-full bg-[#231a12] px-3 py-1 text-xs font-semibold text-[#d6b36a]"
                         >
                           {amenity}
                         </span>
@@ -243,7 +243,7 @@ export function PublicPropertiesList({
                 <div className="mt-auto flex flex-wrap gap-3">
                   {property.whatsappNumber || whatsappNumber ? (
                     <a
-                      className="rounded-full bg-[color:var(--ink)] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                      className="rounded-full bg-[color:var(--accent)] px-5 py-2 text-sm font-semibold text-black shadow-sm transition hover:bg-[color:var(--accent-strong)]"
                       href={`https://wa.me/${(property.whatsappNumber ?? whatsappNumber ?? "").replace(/\D/g, "")}`}
                       target="_blank"
                       rel="noreferrer"

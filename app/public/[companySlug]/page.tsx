@@ -43,10 +43,10 @@ export default async function PublicTerrainsPage({
 
   return (
     <div
-      className={`min-h-screen bg-[radial-gradient(1200px_circle_at_20%_-10%,_#fff0d8_0,_#f6e7d2_40%,_#ead8c2_70%,_#e2cfb7_100%)] pb-20 ${playfair.variable} ${manrope.variable} [--ink:#1b1f2a] [--accent:#f26b4f] [--accent-strong:#e55637] [--accent-2:#1f9d55] [--panel:#fff8f0] [--panel-strong:#ffffff] [--stroke:#eddcc8] [--muted:#6b5f55]`}
+      className={`min-h-screen bg-[radial-gradient(1200px_circle_at_20%_-10%,_#19141e_0,_#0f0c12_45%,_#09070c_100%)] pb-20 ${playfair.variable} ${manrope.variable} [--ink:#f7f3ea] [--accent:#d6b36a] [--accent-strong:#caa356] [--accent-2:#7a5c2e] [--panel:#151017] [--panel-strong:#1d1620] [--stroke:#2a2230] [--muted:#b5a99a]`}
     >
-      <div className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full bg-[#ffd9b8]/60 blur-3xl" />
-      <div className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full bg-[#f7b9a5]/50 blur-3xl" />
+      <div className="absolute left-0 top-0 -z-10 h-64 w-64 rounded-full bg-[#2b1f2f]/70 blur-3xl" />
+      <div className="absolute right-10 top-20 -z-10 h-72 w-72 rounded-full bg-[#3a2a1f]/60 blur-3xl" />
 
       <header className="border-b border-[color:var(--stroke)] bg-[color:var(--panel)]/90 backdrop-blur">
         <div className="container flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between">
@@ -108,7 +108,7 @@ export default async function PublicTerrainsPage({
               </a>
             ) : null}
             <a
-              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[color:var(--accent)] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[color:var(--accent-strong)]"
+              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[color:var(--accent)] px-6 text-sm font-semibold text-black shadow-sm transition hover:bg-[color:var(--accent-strong)]"
               href="mailto:ventas@inmobiliaria.com"
             >
               Contactar
