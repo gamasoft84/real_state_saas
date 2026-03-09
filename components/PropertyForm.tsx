@@ -28,6 +28,12 @@ function parseNumberInput(value: string) {
   return digits ? Number(digits) : 0;
 }
 
+function getTodayInputValue() {
+  const now = new Date();
+  const offsetMs = now.getTimezoneOffset() * 60 * 1000;
+  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+}
+
 type UploadedImage = {
   url: string;
   publicId: string;
@@ -74,7 +80,7 @@ export function PropertyForm({
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [publishedAt, setPublishedAt] = useState("");
+  const [publishedAt, setPublishedAt] = useState(getTodayInputValue());
   const [files, setFiles] = useState<File[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
   const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
