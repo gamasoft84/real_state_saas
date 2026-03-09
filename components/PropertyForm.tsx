@@ -14,6 +14,20 @@ const typeOptions = [
   "bodega",
 ] as const;
 
+function formatNumberInput(value: string) {
+  const digits = value.replace(/[^0-9]/g, "");
+  if (!digits) {
+    return "";
+  }
+
+  return new Intl.NumberFormat("es-MX").format(Number(digits));
+}
+
+function parseNumberInput(value: string) {
+  const digits = value.replace(/[^0-9]/g, "");
+  return digits ? Number(digits) : 0;
+}
+
 type UploadedImage = {
   url: string;
   publicId: string;
@@ -129,7 +143,7 @@ export function PropertyForm({
 
         setTitle(data.title ?? "");
         setSlug(data.slug ?? "");
-        setPrice(data.price ? String(data.price) : "");
+        setPrice(data.price ? formatNumberInput(String(data.price)) : "");
         setStatus(data.status ?? "disponible");
         setOperationType(data.operationType ?? "venta");
         setPropertyType(data.propertyType ?? "casa");
@@ -191,7 +205,7 @@ export function PropertyForm({
       const propertyPayload = {
         title,
         slug,
-        price: Number(price),
+        price: parseNumberInput(price),
         status,
         operationType,
         propertyType,
@@ -356,9 +370,10 @@ export function PropertyForm({
           Precio
           <input
             className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:border-slate-400 focus:outline-none"
-            type="number"
+            type="text"
+            inputMode="numeric"
             value={price}
-            onChange={(event) => setPrice(event.target.value)}
+            onChange={(event) => setPrice(formatNumberInput(event.target.value))}
             required
           />
         </label>
