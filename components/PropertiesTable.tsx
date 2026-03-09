@@ -10,6 +10,8 @@ type Property = {
   status: string;
   price: number;
   address: string | null;
+  lat: number | null;
+  lng: number | null;
   operationType: string;
   propertyType: string;
   createdAt: string;
@@ -245,6 +247,7 @@ export function PropertiesTable() {
               <th className="px-4 py-3">Operacion</th>
               <th className="px-4 py-3">Tipo</th>
               <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">Ubicacion</th>
               <th className="px-4 py-3">Fecha</th>
               <th className="px-4 py-3 text-right">Precio</th>
               <th className="px-4 py-3 text-right">Acciones</th>
@@ -253,19 +256,19 @@ export function PropertiesTable() {
           <tbody className="divide-y divide-slate-100 bg-white">
             {isLoading ? (
               <tr>
-                <td className="px-4 py-4 text-slate-500" colSpan={7}>
+                <td className="px-4 py-4 text-slate-500" colSpan={8}>
                   Cargando...
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td className="px-4 py-4 text-rose-600" colSpan={7}>
+                <td className="px-4 py-4 text-rose-600" colSpan={8}>
                   {error}
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td className="px-4 py-4 text-slate-500" colSpan={7}>
+                <td className="px-4 py-4 text-slate-500" colSpan={8}>
                   Sin propiedades disponibles.
                 </td>
               </tr>
@@ -287,9 +290,43 @@ export function PropertiesTable() {
                     {item.propertyType}
                   </td>
                   <td className="px-4 py-4">
-                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase text-amber-700">
-                      {item.status}
-                    </span>
+                    {item.status.toLowerCase() === "disponible" ? (
+                      <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">
+                        {item.status}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold uppercase text-amber-700">
+                        {item.status}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-4 text-slate-600">
+                    {item.lat != null && item.lng != null ? (
+                      <span
+                        className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1"
+                        aria-label="Con mapa"
+                        title="Con mapa"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4 text-[#EA4335]"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M12 22s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z"
+                            fill="currentColor"
+                          />
+                          <circle cx="12" cy="10" r="3" fill="white" />
+                        </svg>
+                        <span className="sr-only">Con mapa</span>
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-500">
+                        Sin mapa
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-4 text-slate-600">
                     {new Date(item.createdAt).toLocaleDateString("es-MX")}
