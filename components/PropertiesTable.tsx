@@ -552,20 +552,20 @@ export function PropertiesTable() {
                             xmlns="http://www.w3.org/2000/svg"
                           >
                             <path
-                              d="M6 7h12"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                            />
-                            <path
-                              d="M9 7v11m6-11v11"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                            />
-                            <path
-                              d="M10 4h4l1 2H9l1-2z"
+                              d="M9 3h6l1 2h4v2H4V5h4l1-2z"
                               fill="currentColor"
+                            />
+                            <path
+                              d="M6 9v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M10 12v6m4-6v6"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
                             />
                           </svg>
                         )}
