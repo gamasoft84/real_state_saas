@@ -531,10 +531,10 @@ export function PropertyForm({
           Imagenes (max {maxImages})
         </label>
         <div
-          className={`mt-2 rounded-2xl border border-dashed bg-white px-4 py-6 text-center text-sm transition ${
+          className={`mt-2 rounded-3xl border-2 border-dashed px-6 py-10 text-center transition ${
             isDragActive
               ? "border-emerald-400 bg-emerald-50/70"
-              : "border-slate-200"
+              : "border-slate-300 bg-slate-50"
           }`}
           onDragEnter={(event) => {
             event.preventDefault();
@@ -561,17 +561,17 @@ export function PropertyForm({
             addFiles(dropped);
           }}
         >
-          <p className="font-semibold text-slate-700">
+          <p className="text-base font-semibold text-slate-800">
             Arrastra y suelta imagenes aqui
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             o selecciona archivos desde tu equipo
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             Restantes: {Math.max(0, maxImages - existingImages.length - files.length)}
           </p>
           <input
-            className="mt-4 w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm"
+            className="mt-5 w-full rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
             type="file"
             accept="image/*"
             multiple
