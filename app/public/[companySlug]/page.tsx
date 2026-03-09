@@ -47,7 +47,7 @@ export default async function PublicTerrainsPage({
       propertyType: "terreno",
       status: "disponible",
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     include: {
       images: {
         orderBy: { order: "asc" },
